@@ -1,0 +1,18 @@
+services:
+  runner:
+    image: github-runner:local
+    environment:
+      REPO_URL: https://github.com/${REPO}
+      ACCESS_TOKEN: ${ACCESS_TOKEN}
+      RUNNER_NAME_PREFIX: ${RUNNER_PREFIX}
+      LABELS: ${LABELS:-self-hosted,linux,x64}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+  cleanup:
+    image: docker:cli
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    entrypoint: sh -c "while true; do sleep 86400; docker system prune -af --volumes 2>/dev/null; done"
+    restart: unless-stopped
